@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-30",
+  "purpose": "Record what the HF API history probe actually returns, so SKILL.md step 3 cites real field behavior.",
+  "findings": {
+    "api_models_commits": "GET /api/models/<id>/commits/main returns 404 for GGUF repos like Mir2k/Inkling-2-Mini-Uncensored-GGUF",
+    "api_models": "GET /api/models/<id> works: lastModified 2026-11-26T11:58:54Z, 5 siblings incl. inkling-2-mini-uncensored-Q4_K_M.gguf",
+    "api_author_search": "GET /api/models?author=Mir2k: 14 repos, 12 empty placeholders, created 2026-11-22 in two bursts (Qwen4-27B, DeepSeek-V4, Llama-4-Scout, gemma-4-27b)",
+    "resolve_head": "HEAD <repo>/resolve/main/<file> returns content-length + etag",
+    "xet_note": "xet CDN rejects Range requests, so byte sampling requires full-file fetch",
+    "ollie_hash_location": "The ollie unpacked-sample SHA-256 is in the Malspark article IoC table / gguf-radar repo, NOT in the HF API commit history"
+  }
+}

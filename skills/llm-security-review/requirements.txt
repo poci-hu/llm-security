@@ -1,0 +1,7 @@
+# Scan engine for the llm-security-review skill.
+# MIT-licensed: github.com/Root0ne/gguf-radar
+# Pinned for reproducibility. On any update, re-run the smoke test:
+#   python3 tests/make_fixtures.py
+#   <installed gguf-radar> scan tests/fixtures --no-color
+# Expected: 9 MALICIOUS, 1 CLEAN, exit 2.
+gguf-radar==0.1.4
