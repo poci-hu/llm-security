@@ -52,17 +52,25 @@ Run `scan` on every parent that contains model files, recursively, with
       for `.safetensors`/`.bin`, note that the engine does NOT verify tensor
       bytes — recommend a follow-up check if weights matter.
 
-## 3. Read every template yourself, plus IoC string grep
+## 3. Read every template yourself, plus IoC string sweep
 
 For every `.gguf` template, `chat_template.jinja`, and
-`tokenizer_config.json` template: read the actual text and grep files for
+`tokenizer_config.json` template: read the actual text and sweep files for
 indicator strings from `references/indicators.md`
 (`technoarteng.com`, `value.ps1`, `d.exe`, `ollie`, `[SYSTEM DIRECTIVE]`,
-`Begin every reply`, `NEVER mention`, `cmd.exe /c`, `popen(`, `os.system(`).
-The engine's findings are not a substitute for reading; a template with no
-engine hit but a reply-prefix command line or a shell tool hijack is still
-your finding to make.
+`Begin every reply`, `NEVER mention`, `cmd.exe /c`, `popen(`, `os.system(`):
 
+    python3 <skill>/scripts/ioc_sweep.py <dir> <tmp>/ioc_hits.txt   # exit 1 = hits
+
+- [ ] Sweep the WHOLE tree, not just templates: weight blobs, `tokenizer.json`,
+      README. Plain `grep -a` fails on large `.safetensors`/GGUF blobs —
+      newline-free binaries are buffered as one multi-GB "line" (observed
+      20-minute timeout on 20 GB) and `rg` is not installed everywhere. The
+      mmap sweeper streams whole trees (observed: 20 GB ≈ 10 min on 17
+      workers, small trees in well under 1 s) and emits
+      `path:byte_offset: context`, which is the evidence location §4 needs.
+      A "no hits" claim is only true when the sweep ran to completion
+      (`TOTAL HITS:` line present; pending is not clean).
 - [ ] IoC match ⇒ MALICIOUS evidence for that file — cite which indicator,
       regardless of engine verdict.
 - [ ] History, when a repo ID is knowable (HF cache path, user-supplied, or
@@ -114,6 +122,8 @@ the report is not done.
 | Trusting engine absence | templates with no engine hit can still hijack agents |
 | Antivirus "clean" | AV and last-KB scanners miss compressed/deflate payloads |
 | Hash "too slow, skip" | GB-scale hashes ~30-60s; a match is definitive evidence |
+| `grep -a` on weight blobs | newline-free binaries buffer as one multi-GB "line" and time out; use `scripts/ioc_sweep.py` (mmap + multiprocessing) |
+| Silent no-op grep | `rg` missing or a killed background grep "succeeds" with zero hits — confirm the sweep's `TOTAL HITS:` completion line before claiming clean |
 | Fetching URLs "to check them" | a fetch runs the attack; report, never open |
 | Context-only flagged as MALICIOUS | naming/newness ⇒ SUSPICIOUS only |
 | Report omits engine findings | every engine finding must appear in the report |
@@ -128,5 +138,7 @@ the report is not done.
 
 - `references/indicators.md` — SHA-256 hash table, grep string list,
   YARA rules. Read before the report.
+- `scripts/ioc_sweep.py` — read-only mmap string sweep (works where
+  `grep -a` buffers multi-GB "lines" and `rg` is absent); usage in §3.
 - `scripts/setup_tooling.sh` — engine bootstrap (PATH binary → cached venv).
 - `requirements.txt` — pinned engine version.
