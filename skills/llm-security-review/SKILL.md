@@ -22,12 +22,12 @@ last tensor, in alignment padding, and in zero-scale weight blocks.
 
 ## 1. Set up the engine (never touches the system env)
 
-- [ ] `RADAR="$(bash "$(dirname SKILL)/scripts/setup_tooling.sh")"` — returns
+- [ ] `RADAR="$(bash "<skill>/scripts/setup_tooling.sh")"` — returns
       a `gguf-radar` binary path; first run installs the pinned engine into a
       private cached venv. Always invoke it as `bash …/setup_tooling.sh`,
       never by bare path — skill installers strip the executable bit. If it
       fails on a locked-down box, `python3 -m venv /tmp/scr &&
-      /tmp/scr/bin/pip install -r requirements.txt` is the fallback. If
+      /tmp/scr/bin/pip install -r <skill>/requirements.txt` is the fallback. If
       setup is too slow under pressure, state "pending" in the report;
       pending is not CLEAN.
 
