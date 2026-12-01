@@ -1,6 +1,6 @@
 ---
 name: llm-security-review
-description: Use when freshly downloaded GGUF or Hugging Face model directories/files (.gguf, .safetensors, chat_template.jinja, tokenizer_config.json) need a supply-chain security review before first load — poisoned chat templates, payloads appended after the last tensor, hidden data in alignment padding or zero-scale blocks, known-campaign IoCs, suspicious repo history. Report-only: never executes, loads, or installs the model.
+description: 'Use when freshly downloaded GGUF or Hugging Face model directories/files (.gguf, .safetensors, chat_template.jinja, tokenizer_config.json) need a supply-chain security review before first load — poisoned chat templates, payloads appended after the last tensor, hidden data in alignment padding or zero-scale blocks, known-campaign IoCs, suspicious repo history. Report-only: never executes, loads, or installs the model.'
 ---
 
 # LLM Security Review
