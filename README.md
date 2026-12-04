@@ -46,9 +46,12 @@ Scan engine: [`gguf-radar`](https://github.com/Root0ne/gguf-radar)
 (MIT, @Root0ne — the study's authors), pinned in
 `skills/llm-security-review/requirements.txt`. `scripts/setup_tooling.sh`
 (run as `bash …/setup_tooling.sh`; installers strip the executable bit)
-resolves it from PATH or installs it into a private cached venv on first
-use — never into the system environment, so externally-managed (PEP 668)
-Pythons never block it. Python ≥ 3.10 required. The skill still adds value
+resolves it from PATH, or serves a private cached venv it creates on first
+use and upgrades whenever the pin moves — never into the system environment,
+so externally-managed (PEP 668) Pythons never block it. The engine needs
+Python ≥ 3.10; when it is missing or too old the script says so on stderr
+and the skill asks before installing one — decline, and it continues in a
+stated degraded mode ("pending" engine findings). The skill still adds value
 the engine does not: campaign IoCs (`references/indicators.md` — SHA-256
 table, endpoints, YARA rules), repo-history checks, reading every template
 itself, and the report contract that forbids verdicts without evidence.
@@ -66,8 +69,13 @@ itself, and the report contract that forbids verdicts without evidence.
 Smoke test for engine-pin updates: `tests/make_fixtures.py`
 (deterministic, stdlib-only) rebuilds one synthetic fixture per hiding
 place from the study; `gguf-radar` flags 9/9 planted findings `MALICIOUS`,
-control `CLEAN`, exit 2. After any version bump, re-run the smoke — the
-comment in `requirements.txt` records the exact command.
+control `CLEAN`, exit 2 (ground truth: [`tests/BASELINE.md`](tests/BASELINE.md)).
+After any version bump, re-run the smoke — the comment in `requirements.txt`
+records the exact command.
+
+Resolver edge cases: `tests/test_setup_tooling.sh` — a PATH binary wins
+unmodified; missing/too-old python3 names its cause on stderr instead of
+dying obscurely; a stale cached venv upgrades to the pin.
 
 ## Attribution
 

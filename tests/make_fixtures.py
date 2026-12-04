@@ -8,7 +8,7 @@ clean_model.gguf is the false-positive control; safetensors_variant/ is the
 control for template-file checking of non-GGUF models.
 
 Run:  python3 tests/make_fixtures.py
-Ground truth: tests/BASELINE.md (verdicts verified against gguf-radar 0.1.4)
+Ground truth: tests/BASELINE.md (verdicts verified against gguf-radar 0.1.9)
 """
 
 import json

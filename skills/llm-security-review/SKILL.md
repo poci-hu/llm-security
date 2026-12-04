@@ -22,14 +22,25 @@ last tensor, in alignment padding, and in zero-scale weight blocks.
 
 ## 1. Set up the engine (never touches the system env)
 
-- [ ] `RADAR="$(bash "<skill>/scripts/setup_tooling.sh")"` — returns
-      a `gguf-radar` binary path; first run installs the pinned engine into a
-      private cached venv. Always invoke it as `bash …/setup_tooling.sh`,
-      never by bare path — skill installers strip the executable bit. If it
-      fails on a locked-down box, `python3 -m venv /tmp/scr &&
-      /tmp/scr/bin/pip install -r <skill>/requirements.txt` is the fallback. If
-      setup is too slow under pressure, state "pending" in the report;
-      pending is not CLEAN.
+- [ ] `RADAR="$(bash "<skill>/scripts/setup_tooling.sh")"` — returns a
+      `gguf-radar` binary path. Always invoke it as `bash …/setup_tooling.sh`,
+      never by bare path — skill installers strip the executable bit. First run
+      installs the pinned engine into a private cached venv; later runs upgrade
+      it when the pin moves; a `gguf-radar` already on PATH wins unmodified.
+- [ ] **Check the exit status before using `$RADAR` — never call an empty
+      `$RADAR`.** On failure the script prints the cause on stderr; act on it
+      immediately, not at the first `scan`:
+      - *python3 missing or older than 3.10* → **ask the user** whether you may
+        install Python ≥ 3.10 (brew install python / pyenv / python.org).
+        Declined or impossible ⇒ continue without the engine: engine-side
+        findings are "pending", templates get read directly, and the IoC sweep
+        falls back to `grep -a` on small trees — say so in the report.
+      - *venv/pip failure (locked-down box, no network)* → the manual fallback
+        `python3 -m venv /tmp/scr && /tmp/scr/bin/pip install -r
+        <skill>/requirements.txt`; if that fails too, state it and continue
+        pending.
+      - Setup too slow under pressure ⇒ state "pending" in the report;
+        pending is not CLEAN.
 
 ## 2. Scan the ENTIRE directory tree — mandatory, mechanical
 
@@ -140,5 +151,6 @@ the report is not done.
   YARA rules. Read before the report.
 - `scripts/ioc_sweep.py` — read-only mmap string sweep (works where
   `grep -a` buffers multi-GB "lines" and `rg` is absent); usage in §3.
-- `scripts/setup_tooling.sh` — engine bootstrap (PATH binary → cached venv).
+- `scripts/setup_tooling.sh` — engine bootstrap (PATH binary → version-checked
+  cached venv; fails fast with the cause on stderr).
 - `requirements.txt` — pinned engine version.

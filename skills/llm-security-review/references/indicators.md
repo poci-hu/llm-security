@@ -1,7 +1,7 @@
 # Indicators & Detection Rules
 
 Local matching data for the skill. The scan engine ships **no** indicator
-data of its own (verified against `gguf-radar` 0.1.4), so match against
+data of its own (verified against `gguf-radar` 0.1.9), so match against
 this file even after a tool scan. Canonical live source for these rules
 and hashes: the `gguf-radar` repo.
 
